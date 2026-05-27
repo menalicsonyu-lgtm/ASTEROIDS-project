@@ -12,16 +12,14 @@ class Player(circleshape.CircleShape):
 
     def __init__(self, x, y):
         super().__init__(x, y, PLAYER_RADIUS)
-        self.x = x
-        self.y = y
         self.rotation = 0.0
         
     def triangle(self) -> list[pygame.Vector2]:
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
         right = pygame.Vector2(0, 1).rotate(self.rotation + 90) * self.radius / 1.5
-        a = pygame.Vector2(self.x, self.y) + forward * self.radius
-        b = pygame.Vector2(self.x, self.y) - forward * self.radius - right
-        c = pygame.Vector2(self.x, self.y) - forward * self.radius + right
+        a = pygame.Vector2(self.position) + forward * self.radius
+        b = pygame.Vector2(self.position) - forward * self.radius - right
+        c = pygame.Vector2(self.position) - forward * self.radius + right
         return [a, b, c]
     
     def draw(self, screen):
@@ -32,20 +30,20 @@ class Player(circleshape.CircleShape):
 
     def shoot(self):
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
-        shot_velocity = forward * PLAYER_SHOOT_SPEED
-        return Shot(self.x, self.y, shot_velocity)
+        shot = Shot(
+            self.position.x + forward.x * self.radius,
+            self.position.y + forward.y * self.radius
+        )
+        shot.velocity = forward * PLAYER_SHOOT_SPEED
 
     def move(self, dt):
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
-        self.x += forward.x * PLAYER_SPEED * dt
-        self.y += forward.y * PLAYER_SPEED * dt
+        self.position += forward * PLAYER_SPEED * dt
+        self.position += forward * PLAYER_SPEED * dt
 
     def update(self, dt: float) -> None:
         keys = pygame.key.get_pressed()
-        unit_vector = pygame.Vector2(0, 1)
-        rotated_vector = unit_vector.rotate(self.rotation)
-        rotated_with_speed_vector = rotated_vector * PLAYER_SPEED * dt
-        self.position += rotated_with_speed_vector
+       
 
         if keys[pygame.K_a]:
             self.rotate(-1, dt)
@@ -56,5 +54,5 @@ class Player(circleshape.CircleShape):
         if keys[pygame.K_s]:
             self.move(-dt)
         if keys[pygame.K_SPACE]:
-            shot = self.shoot()
+            self.shoot()
             
